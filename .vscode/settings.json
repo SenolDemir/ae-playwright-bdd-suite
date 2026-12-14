@@ -3,5 +3,6 @@
 
   "cucumberautocomplete.syncfeatures": "tests/features/**/*.feature",
   "cucumberautocomplete.strictGherkinCompletion": false,
-  "chat.promptFiles": true
+  "chat.promptFiles": true,
+  "markdown.extension.toc.levels": "2..3"
 }

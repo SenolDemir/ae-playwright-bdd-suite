@@ -1,4 +1,4 @@
-@ui @ui02 @auth @login
+@ui @ui02 @auth @login @regression
 Feature: Login Functionality
       As a registered user
       I want to be able to login to the application
@@ -12,7 +12,7 @@ Feature: Login Functionality
                   And I navigate to "Signup / Login" page
                   Then I should be on the login page
 
-            @ui02-1 @positive
+            @ui02-1 @positive @smoke
             Scenario: Successful login with valid credentials
                   When I enter my email as "testuser_2026@example.com"
                   And I enter my password as "test123456"
@@ -20,7 +20,7 @@ Feature: Login Functionality
                   Then I should be logged in successfully
                   And I should see "Logged in as John Doe" in the navigation
 
-            @ui02-2 @positive
+            @ui02-2 @positive @smoke
             Scenario: Successful logout after login
                   When I enter my email as "testuser_2026@example.com"
                   And I enter my password as "test123456"

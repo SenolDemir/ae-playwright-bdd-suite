@@ -1,16 +1,5 @@
 import { Given, When, Then, expect } from "../../../fixtures/ui.fixtures";
-import { faker } from "@faker-js/faker";
 import { SignupDataGenerator } from "../../../testdata/signup.generator.js";
-
-const NAME_TOKENS: Record<string, () => string> = {
-  "[too_long]": () => faker.string.alpha({ length: 100 }),
-};
-
-const EMAIL_TOKENS: Record<string, () => string> = {
-  valid_email: () => SignupDataGenerator.generateSignupData().email,
-  "[xss_email]": () => `<script>alert('xss')</script>@test.com`,
-  "[html_injection_email]": () => `"><img src=x onerror=alert(1)>@test.com`,
-};
 
 Given("I am on the Automation Exercise home page", async ({ homePage }) => {
   await homePage.expectHomePageVisible();
@@ -57,14 +46,11 @@ When("I should be not logged in on the home page", async ({ homePage }) => {
 // ---------------- Signup Entry Form --------------------------------------------------
 
 When("I enter name {string}", async ({ loginSignupPage }, rawName: string) => {
-  // Replace token with pre-defined value if it exists
-  const name = NAME_TOKENS[rawName]?.() ?? rawName;
-  await loginSignupPage.enterNewUserName(name);
+  await loginSignupPage.enterNewUserName(SignupDataGenerator.resolveToken(rawName) ?? rawName);
 });
 
 When("I enter email {string}", async ({ loginSignupPage }, rawEmail: string) => {
-  const email = EMAIL_TOKENS[rawEmail]?.() ?? rawEmail;
-  await loginSignupPage.enterNewUserEmail(email);
+  await loginSignupPage.enterNewUserEmail(SignupDataGenerator.resolveToken(rawEmail) ?? rawEmail);
 });
 
 When("I click the {string} button on the Login\\/Signup page", async ({ loginSignupPage }, buttonName: string) => {
@@ -115,7 +101,6 @@ Then("I should be on the account information setup page", async ({ page }) => {
 When("I complete the account information form", async ({ accountSetupPage, signupData }) => {
   await accountSetupPage.fillAccountInformation(signupData);
   await accountSetupPage.fillAddressInformation(signupData);
-  console.log(signupData);
 
 });
 
@@ -129,7 +114,7 @@ When("I complete the account information form with valid data", async ({ account
 });
 
 When("I enter {string} in the password field", async ({ accountSetupPage }, password: string) => {
-  await accountSetupPage.passwordInput.fill(password);
+  await accountSetupPage.passwordInput.fill(SignupDataGenerator.resolveToken(password) ?? password);
 });
 
 When("I leave the {string} field empty", async ({ accountSetupPage }, fieldName: string) => {
