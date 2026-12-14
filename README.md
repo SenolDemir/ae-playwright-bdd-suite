@@ -1,6 +1,7 @@
 
 # 🎭 AI-Augmented Playwright BDD Test Suite
 
+
 ![Playwright](https://img.shields.io/badge/Playwright-1.64.0-45ba4b?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![playwright-bdd](https://img.shields.io/badge/playwright--bdd-9.2.0-brightgreen?logo=cucumber&logoColor=white)
@@ -8,8 +9,8 @@
 ![Allure Reports](https://img.shields.io/badge/Allure_Reports-3.9.0-E85A2B?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyTDIgMjJoMjBMMTIgMnoiLz48L3N2Zz4=&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-4.6.5-3E67B1?logo=zod&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22.22.3-339933?logo=nodedotjs&logoColor=white)
-![dotenv](https://img.shields.io/badge/dotenv-17.3.1-ECD53F?logo=dotenv&logoColor=black)
-
+![dotenv](https://img.shields.io/badge/dotenv-17.3.1-ECD53F?logo=dotenv&logoColor=black)   
+[![Regression](https://github.com/SenolDemir/ae-playwright-bdd-suite/actions/workflows/ci-main.yml/badge.svg?branch=main)](https://github.com/SenolDemir/ae-playwright-bdd-suite/actions/workflows/ci-main.yml)
 
 > A production-grade test automation portfolio project targeting [automationexercise.com](https://www.automationexercise.com/) — combining Playwright, TypeScript, BDD, AI Agents and other AI-assisted tooling into a modern, resilient testing framework.
 
@@ -34,7 +35,7 @@
   - [Playwright MCP](#playwright-mcp)
   - [Playwright Agents](#playwright-agents)
   - [Self-Healing Strategy](#self-healing-strategy)
-- [CI/CD Integration](#cicd-integration)
+- [CI/CD](#cicd)
 - [Limitations](#limitations)
   - [Login and logout behavior in API tests](#login-and-logout-behavior-in-api-tests)
   - [Cloudflare blocking in CI](#cloudflare-blocking-in-ci)
@@ -319,17 +320,17 @@ Test resilience is maintained through two layers:
 
 ---
 
-## CI/CD Integration
+## CI/CD
 
 Continuous integration is implemented with **GitHub Actions**, mirroring the same npm scripts used locally (`bddgen`, `playwright test`)
 
 | Workflow                      | File                 | Purpose                                                                                         |
 | ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| Playwright E2E Test           | `ci-e2e-test.yml`    | Runs the full UI + API suite in a single job and publishes Playwright + Allure reports          |
-| Playwright E2E Test (Sharded) | `ci-e2e-sharded.yml` | Splits the UI/API suite across 5 parallel shards, then merges blob reports into one HTML report |  |
 | Regression                    | `ci-main.yml`        | Runs the suite across 5 shards and publishes merged Playwright and Allure reports               |
+| Daily Smoke Tests             | `ci-smoke.yml`       | Runs `@smoke` tests daily at 03:00 UTC and uploads a Playwright HTML report                     |
+| API Tests                     | `ci-api-test.yml`    | Manually checks live API tests, with a choice of runner and an option to skip live requests       |
 
-Workflows can be run manually with `workflow_dispatch`. Regression also runs on pushes to `main`.
+Workflows can be run manually with `workflow_dispatch`. Regression also runs on pushes to `main`. The smoke workflow runs UI tests in Chromium; API smoke tests follow the existing CI skip policy described in [Cloudflare blocking in CI](#cloudflare-blocking-in-ci).
 
 **Local Parity**
 Every CI job calls the same npm scripts documented in [Running Tests](#running-tests) (`tests`, `test:sharded`), so a workflow failure can always be reproduced locally with the identical command.
@@ -564,13 +565,14 @@ npx allure open reports/allure-report
 
 ### Reporting in CI
 
-The E2E and regression workflows generate a GitHub Actions job summary and a downloadable Playwright HTML report. `ci-e2e-test.yml` and `ci-main.yml` also publish Allure reports to GitHub Pages.
+The E2E, regression, and smoke workflows generate a GitHub Actions job summary and a downloadable Playwright HTML report. `ci-e2e-test.yml` and `ci-main.yml` also publish Allure reports to GitHub Pages.
 
 | Workflow             | GitHub job summary | Playwright HTML report                       | Allure report    |
 | -------------------- | ------------------ | -------------------------------------------- | ---------------- |
 | `ci-e2e-test.yml`    | ✅                  | ✅ (artifact)                                 | ✅ (GitHub Pages) |
 | `ci-e2e-sharded.yml` | ✅                  | ✅ (artifact, merged from shard blob reports) | ❌                |
 | `ci-main.yml`        | ✅                  | ✅ (artifact, merged from shard blob reports) | ✅ (artifact and GitHub Pages) |
+| `ci-smoke.yml`       | ✅                  | ✅ (artifact)                                 | ❌                |
 
 Both publishing workflows share the same GitHub Pages site, so the latest deployment replaces the previous report:
 👉 [Latest Allure Report](https://senoldemir.github.io/ae-playwright-bdd-suite/)
