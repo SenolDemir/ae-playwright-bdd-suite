@@ -531,8 +531,7 @@ The E2E, regression, and smoke workflows generate a GitHub Actions job summary a
 
 | Workflow             | GitHub job summary | Playwright HTML report                       | Allure report    |
 | -------------------- | ------------------ | -------------------------------------------- | ---------------- |
-| `ci-e2e-test.yml`    | ✅                  | ✅ (artifact)                                 | ✅ (GitHub Pages) |
-| `ci-e2e-sharded.yml` | ✅                  | ✅ (artifact, merged from shard blob reports) | ❌                |
+❌                |
 | `ci-main.yml`        | ✅                  | ✅ (artifact, merged from shard blob reports) | ✅ (artifact and GitHub Pages) |
 | `ci-smoke.yml`       | ✅                  | ✅ (artifact)                                 | ❌                |
 
