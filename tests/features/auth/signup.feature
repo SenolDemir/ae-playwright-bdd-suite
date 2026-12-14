@@ -1,4 +1,4 @@
-@ui @ui01 @auth @registration
+@ui @ui01 @auth @registration @signup
 Feature: Signup and Account Information Setup
       As a new user
       I want to register for an account with valid information
@@ -13,7 +13,7 @@ Feature: Signup and Account Information Setup
                   Then I should see the signup form
 
 
-            @ui01-01 @high @positive @smoke
+            @ui01-01 @positive @smoke
             Scenario: Successful registration with valid credentials and subsequent account deletion
                   When I submit valid signup credentials
                   Then I should be on the account information setup page
@@ -35,7 +35,7 @@ Feature: Signup and Account Information Setup
                   And I navigate to "Signup / Login" page
                   Then I should see the signup form
 
-            @ui01-02 @high
+            @ui01-02 
             Scenario: Reject registration with existing email address
                   When I enter name "Test User"
                   And I enter email "testuser@example.com"
@@ -44,7 +44,7 @@ Feature: Signup and Account Information Setup
                   And I should see the existing email message "Email Address already exist!"
 
 
-            @ui01-03 @high @negative
+            @ui01-03  @negative
             Scenario: Reject registration with empty name field
                   When I leave the name field empty
                   And I enter email "valid_email"
@@ -53,7 +53,7 @@ Feature: Signup and Account Information Setup
                   And I should remain on the Login/Signup page
 
 
-            @ui01-04 @high @negative
+            @ui01-04 @negative
             Scenario: Reject registration with empty email field
                   When I enter name "Test User"
                   And I leave the email field empty
@@ -73,7 +73,7 @@ Feature: Signup and Account Information Setup
             # behaviour. They are expected to fail against the current implementation and should
             # be treated as known failures.
 
-            @ui01-06 @high @negative
+            @ui01-06  @negative
             Scenario Outline: Reject registration with invalid name formats
                   When I enter name "<invalid_name>"
                   And I enter email "valid_email"
@@ -96,7 +96,7 @@ Feature: Signup and Account Information Setup
             # NOTE: Placeholder tokens in square brackets are resolved dynamically at the
             # step definition level — they are NOT literal strings typed into the field
 
-            @ui01-07 @high @negative
+            @ui01-07 @negative
             Scenario Outline: Reject registration with invalid email formats
                   When I enter name "Test User"
                   And I enter email "<invalid_email>"
@@ -122,7 +122,7 @@ Feature: Signup and Account Information Setup
                   When I submit valid signup credentials
                   Then I should be on the account information setup page
 
-            @ui01-08 @high @negative
+            @ui01-08 @negative
             Scenario Outline: Password field should accept only valid input as predefined
                   When I complete the account information form with valid data
                   And I enter "<password>" in the password field

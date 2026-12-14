@@ -14,62 +14,56 @@
 > A production-grade test automation portfolio project targeting [automationexercise.com](https://www.automationexercise.com/) — combining Playwright, TypeScript, BDD, AI Agents and other AI-assisted tooling into a modern, resilient testing framework.
 
 ---
-
 ## Table of Contents
 
-- [🎭 AI-Augmented Playwright BDD Test Suite](#-ai-augmented-playwright-bdd-test-suite)
-	- [Table of Contents](#table-of-contents)
-	- [Project Overview](#project-overview)
-	- [Tech Stack](#tech-stack)
-	- [Project Structure](#project-structure)
-	- [Architecture Overview](#architecture-overview)
-		- [Hybrid Test Style: BDD for UI, Native Spec for API](#hybrid-test-style-bdd-for-ui-native-spec-for-api)
-		- [UI Tests with Playwright BDD](#ui-tests-with-playwright-bdd)
-		- [Resilient Locator Strategy](#resilient-locator-strategy)
-		- [Page Object Model (POM)](#page-object-model-pom)
-		- [API Testing](#api-testing)
-		- [Visual Regression (with Playwright)](#visual-regression-with-playwright)
-		- [Environment Management](#environment-management)
-		- [Test Data Strategy](#test-data-strategy)
-	- [AI Augmentation](#ai-augmentation)
-		- [GitHub Copilot](#github-copilot)
-		- [Playwright MCP](#playwright-mcp)
-		- [Playwright Agents](#playwright-agents)
-			- [`playwright-bdd-planner`](#playwright-bdd-planner)
-			- [`playwright-bdd-generator`](#playwright-bdd-generator)
-		- [Self-Healing Strategy](#self-healing-strategy)
-	- [CI/CD Integration](#cicd-integration)
-	- [Limitations](#limitations)
-		- [Login and logout behavior in API tests](#login-and-logout-behavior-in-api-tests)
-		- [Cloudflare blocking in CI](#cloudflare-blocking-in-ci)
-		- [Weak input validation in the signup flow](#weak-input-validation-in-the-signup-flow)
-	- [Getting Started](#getting-started)
-		- [Prerequisites](#prerequisites)
-		- [Recommended VS Code Extensions](#recommended-vs-code-extensions)
-		- [Installation](#installation)
-		- [Environment Setup](#environment-setup)
-	- [Running Tests](#running-tests)
-	- [Parallel Execution](#parallel-execution)
-		- [Current Setup](#current-setup)
-		- [To run in a custom configuration:](#to-run-in-a-custom-configuration)
-		- [Cross-Browser Parallel](#cross-browser-parallel)
-		- [API Tests](#api-tests)
-	- [Retries](#retries)
-		- [Current Setup](#current-setup-1)
-		- [Enabling Retries Locally](#enabling-retries-locally)
-	- [Reporting](#reporting)
-		- [Playwright HTML Report](#playwright-html-report)
-		- [Allure Report](#allure-report)
-		- [Reporting in CI](#reporting-in-ci)
-	- [References](#references)
-	- [Contributing](#contributing)
-	- [License](#license)
+- [Table of Contents](#table-of-contents)
+- [Project Overview](#project-overview)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Architecture Overview](#architecture-overview)
+  - [Hybrid Test Style: BDD for UI, Native Spec for API](#hybrid-test-style-bdd-for-ui-native-spec-for-api)
+  - [UI Tests with Playwright BDD](#ui-tests-with-playwright-bdd)
+  - [Resilient Locator Strategy](#resilient-locator-strategy)
+  - [Page Object Model (POM)](#page-object-model-pom)
+  - [API Testing](#api-testing)
+  - [Visual Regression (with Playwright)](#visual-regression-with-playwright)
+  - [Environment Management](#environment-management)
+  - [Test Data Strategy](#test-data-strategy)
+- [AI Augmentation](#ai-augmentation)
+  - [GitHub Copilot](#github-copilot)
+  - [Playwright MCP](#playwright-mcp)
+  - [Playwright Agents](#playwright-agents)
+  - [Self-Healing Strategy](#self-healing-strategy)
+- [CI/CD Integration](#cicd-integration)
+- [Limitations](#limitations)
+  - [Login and logout behavior in API tests](#login-and-logout-behavior-in-api-tests)
+  - [Cloudflare blocking in CI](#cloudflare-blocking-in-ci)
+  - [Weak input validation in the signup flow](#weak-input-validation-in-the-signup-flow)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Recommended VS Code Extensions](#recommended-vs-code-extensions)
+  - [Installation](#installation)
+- [Running Tests](#running-tests)
+- [Parallel Execution](#parallel-execution)
+  - [Current Setup](#current-setup)
+  - [To run in a custom configuration:](#to-run-in-a-custom-configuration)
+  - [API Tests](#api-tests)
+- [Retries](#retries)
+  - [Current Setup](#current-setup-1)
+  - [Enabling Retries Locally](#enabling-retries-locally)
+- [Reporting](#reporting)
+  - [Playwright HTML Report](#playwright-html-report)
+  - [Allure Report](#allure-report)
+  - [Reporting in CI](#reporting-in-ci)
+- [References](#references)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
 ## Project Overview
 
-This project is a **portfolio-grade test automation framework** built to demonstrate modern QA engineering practices. It targets the publicly available e-commerce demo site [AutomationExercise.com](https://www.automationexercise.com/) as the system under test, covering both **UI** and **API** test scenarios.
+This project is a **portfolio-grade test automation framework** built to demonstrate modern QA engineering practices. It targets the publicly available e-commerce demo site [automationexercise.com](https://www.automationexercise.com/) as the system under test, covering both **UI** and **API** test scenarios.
 
 The framework is built on three core pillars:
 
@@ -206,20 +200,23 @@ The API layer mirrors the POM philosophy for API interactions. Each domain, such
 
 API tests use Playwright's native `test()` spec structure, as described in [Hybrid Test Style](#hybrid-test-style-bdd-for-ui-native-spec-for-api).  The target is a demo app that publishes no OpenAPI/Swagger specification, so the [Zod](https://zod.dev/) schemas in `api/schemas/` are derived from observed endpoint responses and act as the de facto contract. Zod provides both runtime validation and inferred TypeScript types for requests and responses.
 
+Test data flows through the layers below. The domain type and generator are shared by UI and API tests; only the API path adds the schema and mapper layers.
+
 ```text
-types/signup.types.ts        shared domain: SignupData
+types/*.types.ts                       Shared domain type
     ↓
-testdata/signup.generator.ts Faker → SignupData
-    ↓
-api/schemas/                 Zod: SignupPayload (wire format), response schemas
-    ↓
-api/mappers/                 SignupData → SignupPayload (parsed by the schema)
-    ↓
-fixtures/api.fixtures.ts     composes generator + mapper, builds services
-    ↓                      		
-api/services/                send payloads to api/endpoints.ts paths via
-    ↓                      
-tests					     playwright tests
+testdata/*.generator.ts                Faker → (single source of truth)
+    │
+    └── API path
+          api/schemas/                  Zod: wire format + response schemas
+              ↓
+          api/mappers/                  validated by the schema
+              ↓
+          fixtures/api.fixtures.ts      composes generator + mapper, builds services
+              ↓
+          api/services/                 send payloads to paths defined in api/endpoints.ts
+              ↓
+          tests/api/                    Playwright native specs
 ```
 
 > [!Note]
@@ -248,6 +245,28 @@ Dynamic test data is generated at runtime using `@faker-js/faker`. By help of th
 - Realistic data shapes (valid email formats, real-looking names and addresses)
 
 It is designed with a **centralized data strategy** to ensure consistency across the testing lifecycle. This approach ensures that test data is generated once and shared across all layers—from UI form entries to API payloads.
+
+```text
+types/         			  				shared domain type
+    ↓
+testdata/*.generator.ts   				faker → data generator (single source of truth)
+    ↓
+    ├── UI path
+    │     fixtures/ui.fixtures.ts       exposes generated data to the UI tests
+    │         ↓
+    │     tests/steps/                  step definitions fill forms via page objects
+    │
+    └── API path
+          api/schemas/                  Zod: payload (wire format) + response schemas
+              ↓
+          api/mappers/                  validated by the schema
+              ↓
+          fixtures/api.fixtures.ts      composes generator + mapper, builds services
+              ↓
+          api/services/                 send payloads to paths defined
+              ↓
+          tests/api/                    Playwright native specs
+```
 
 
 ## AI Augmentation
@@ -308,8 +327,9 @@ Continuous integration is implemented with **GitHub Actions**, mirroring the sam
 | ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
 | Playwright E2E Test           | `ci-e2e-test.yml`    | Runs the full UI + API suite in a single job and publishes Playwright + Allure reports          |
 | Playwright E2E Test (Sharded) | `ci-e2e-sharded.yml` | Splits the UI/API suite across 5 parallel shards, then merges blob reports into one HTML report |  |
+| Regression                    | `ci-main.yml`        | Runs the suite across 5 shards and publishes merged Playwright and Allure reports               |
 
-All workflows currently trigger on `workflow_dispatch` (manual run) only. `pull_request` and scheduled `cron` triggers are ready to be enabled, and also `repository_dispatch` can be added to integrate CI pipeline.
+Workflows can be run manually with `workflow_dispatch`. Regression also runs on pushes to `main`.
 
 **Local Parity**
 Every CI job calls the same npm scripts documented in [Running Tests](#running-tests) (`tests`, `test:sharded`), so a workflow failure can always be reproduced locally with the identical command.
@@ -338,7 +358,8 @@ To keep the pipeline meaningful, API tests are **automatically skipped when `CI`
 
 The signup form accepts clearly invalid input, for example a name made up only of digits or special characters. These scenarios are tagged `@fail` in the feature files so they stay visible as known defects, rather than being removed or having their assertions weakened to match the app's behavior. 
 
->Note: These constraints reflect situations real projects run into, like bot protection and known defects, and each one is handled with an explicit, documented decision.
+> [!NOTE]
+> These constraints reflect situations real projects run into, like bot protection and known defects, and each one is handled with an explicit, documented decision.
 
 ---
 
@@ -364,19 +385,23 @@ The signup form accepts clearly invalid input, for example a name made up only o
 
 ### Installation
 
+**Clone the repository**
 ```bash
-# Clone the repository
 git clone https://github.com/your-username/ae-playwright-bdd-suite.git
 cd ae-playwright-bdd-suite
+```
 
-# Install dependencies
+**Install dependencies**
+```bash
 npm install
+```
 
-# Install Playwright browsers
+**Install Playwright browsers**
+```bash
 npx playwright install
 ```
 
-### Environment Setup
+**Setup Environment**
 
 The project includes a `.env.example` file listing every environment variable it uses. Create your local `.env` by copying it, then fill in your own values:
 
@@ -399,29 +424,38 @@ TEST_USER_PASSWORD=your_test_user_password
 
 
 ## Running Tests
-Running tests (project level)
+
+**Running tests (project level)**
+
 ```bash
 npm run tests      # Run all tests (UI + API)
 npm run test:ui    # Run UI tests only
 npm run test:api   # Run API tests only
 ```
 
-Running with tags
+**Running with tags**
 ```bash
-npm run test:smoke                       # to run all regerssion tagged tests (UI + API)
-npm run test:regression                  # to run all regerssion tagged tests (UI + API)
+npm run test:smoke             # to run all regerssion tagged tests (UI + API)
+npm run test:regression        # to run all regerssion tagged tests (UI + API)
 npm run test:tag -- "@smoke"             # Both UI and API, single tag 
 npm run test:tag -- "@smoke|@regression" # with multiple tags
 ```
 tags can be set via package.json scripts to make more specific
 
-Running a specific feature file
+**Running Tests based on browsers:**
+```bash
+npm run test:ui -- --project=firefox
+npm run test:ui -- --project=chromium --project=webkit
+npm run test:ui -- --project=firefox --grep @smoke
+```
+
+**Running a specific feature file**
 ```bash
 npx bddgen && npx playwright test login.feature --project=chromium
 ```
 equivalent to: npm run test:feature
 
-Running a specific API spec:
+**Running a specific API spec:**
 ```bash
 npx playwright test tests/api/auth/login.api.spec.ts
 ```
@@ -432,7 +466,7 @@ to simulate a CI run locally (retries=2, workers=1, forbidOnly, CI reporters, AP
 CI=true npx bddgen && CI=true npx playwright test --project=chromium
 ```
 
-Open the Playwright HTML report:
+**Open the Playwright HTML report:**
 ```bash
 npm run report
 #or
@@ -467,19 +501,6 @@ workers: process.env.CI ? 1 : 3,
 ```
 Edit the local branch (`3`) directly if you want a different default worker count.
 
-### Cross-Browser Parallel
-
-Three browser projects (`chromium`, `firefox`, `webkit`) are set up. Tests are run alongside these browsers.
-
-To run specific browser:
-
-```bash
-npx playwright test --project=chromium
-```
-To run multiple browsers explicitly:
-```bash
-npx playwright test --project=chromium --project=firefox
-```
 ### API Tests
 
 The `api` project has no worker override, so it inherits the global `workers` value and runs in parallel already.
@@ -543,14 +564,15 @@ npx allure open reports/allure-report
 
 ### Reporting in CI
 
-Both E2E workflows (`ci-e2e-test.yml` and `ci-e2e-sharded.yml`) generate a GitHub Actions job summary and a Playwright HTML report, which is uploaded as a downloadable workflow artifact. In addition, `ci-e2e-test.yml` generates an Allure report and publishes it to GitHub Pages.
+The E2E and regression workflows generate a GitHub Actions job summary and a downloadable Playwright HTML report. `ci-e2e-test.yml` and `ci-main.yml` also publish Allure reports to GitHub Pages.
 
 | Workflow             | GitHub job summary | Playwright HTML report                       | Allure report    |
 | -------------------- | ------------------ | -------------------------------------------- | ---------------- |
 | `ci-e2e-test.yml`    | ✅                  | ✅ (artifact)                                 | ✅ (GitHub Pages) |
 | `ci-e2e-sharded.yml` | ✅                  | ✅ (artifact, merged from shard blob reports) | ❌                |
+| `ci-main.yml`        | ✅                  | ✅ (artifact, merged from shard blob reports) | ✅ (artifact and GitHub Pages) |
 
-The latest Allure report from `ci-e2e-test.yml` is available here:
+Both publishing workflows share the same GitHub Pages site, so the latest deployment replaces the previous report:
 👉 [Latest Allure Report](https://senoldemir.github.io/ae-playwright-bdd-suite/)
 
 

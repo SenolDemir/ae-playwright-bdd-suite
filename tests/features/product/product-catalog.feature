@@ -1,4 +1,4 @@
-@ui03 @product @positive
+@ui03 @product @positive @regression
 Feature: Product Catalog - Display and Navigation
       As a visitor
       I want to browse products and view product details
@@ -11,7 +11,7 @@ Feature: Product Catalog - Display and Navigation
 
       Rule: All products and product details are displayed correctly
 
-            @ui03-1 @positive @wip
+            @ui03-1 @positive @smoke
             Scenario: View all products and product details successfully
 
                   Then the ALL PRODUCTS page is displayed
@@ -35,10 +35,10 @@ Feature: Product Catalog - Display and Navigation
                   When I clicks on 'View Product' for the first product
                   Then the product image is visible
 
-            @ui03-3 @negative 
+            @ui03-3 @negative
             Scenario: Navigating to a non-existent product detail page
                   When I navigate to a product detail page with an invalid product id
                   Then an error message or 'Product not found' page is displayed
-                  #This scenario is failed since the app currently does not handle invalid product ids.
+      #This scenario is failed since the app currently does not handle invalid product ids.
 
 

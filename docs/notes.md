@@ -113,3 +113,20 @@ at ../pages/ProductDetailPage.ts:84
 <!-------------------------------------------------------->
 
 
+`ci-main.yml`
+
+// TODO
+mevcut main henuz taslak halinde uzewrinde calisilmali
+
+It is setted to run:
+- manually
+- scheduled as weekly (commented out)
+- with PR to main branch (commented out)
+API tests are skipped due to ....
+worklow has 5 sharded test runs
+It runs through 3 browsers (so x3 tests)
+It generates playwright HTML and Allure reports.
+It publish Allure report in Github Pages
+
+
+

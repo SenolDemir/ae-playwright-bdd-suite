@@ -7,7 +7,7 @@
     "clean:mcp": "rm -rf .playwright-mcp",
     "bdd": "npx bddgen",
     "tests": "npx bddgen && npx playwright test",
-    "test:ui": "npx bddgen && npx playwright test --project=chromium",
+    "test:ui": "npx bddgen && npx playwright test",
     "test:api": "npx playwright test --project=api",
     "test:smoke": "npx bddgen && npx playwright test --grep @smoke",
     "test:regression": "npx bddgen && npx playwright test --grep @regression",

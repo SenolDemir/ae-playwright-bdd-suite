@@ -8,6 +8,8 @@ export interface ApiBody {
 
 export class WafBlockedError extends Error {}
 
+
+
 // to capture Cloudflare issues in CI
 export abstract class BaseClient {
   constructor(protected readonly request: APIRequestContext) {}
