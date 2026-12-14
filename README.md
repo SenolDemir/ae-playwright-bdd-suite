@@ -28,8 +28,7 @@
   - [Visual Regression (with Playwright)](#visual-regression-with-playwright)
   - [Environment Management](#environment-management)
   - [Test Data Strategy](#test-data-strategy)
-- [AI Augmentation](#ai-augmentation)
-  - [GitHub Copilot](#github-copilot)
+  - [AI Augmentation](#ai-augmentation)
   - [Self-Healing Strategy](#self-healing-strategy)
 - [CI/CD](#cicd)
 - [Limitations](#limitations)
@@ -42,12 +41,7 @@
   - [Installation](#installation)
 - [Running Tests](#running-tests)
 - [Parallel Execution](#parallel-execution)
-  - [Current Setup](#current-setup)
-  - [To run in a custom configuration:](#to-run-in-a-custom-configuration)
-  - [API Tests](#api-tests)
 - [Retries](#retries)
-  - [Current Setup](#current-setup-1)
-  - [Enabling Retries Locally](#enabling-retries-locally)
 - [Reporting](#reporting)
   - [Playwright HTML Report](#playwright-html-report)
   - [Allure Report](#allure-report)
@@ -251,20 +245,14 @@ testdata/*.generator.ts   				faker → data generator (single source of truth)
 ```
 
 
-## AI Augmentation
+### AI Augmentation
 
 The project follows an **AI-augmented testing approach**: AI tools accelerate test design, implementation, and maintenance, while human review ensures correctness, quality, and alignment with the intended test strategy.
 
 The key principle is combining **human expertise with AI capability**. Unlike fully autonomous AI testing, this approach keeps the tester in control while reducing manual effort and improving coverage and maintainability. AI augmentation is implemented through the following tools and actors:
 
-### GitHub Copilot 
-
+**GitHub Copilot**  
 GitHub Copilot provides AI assistance throughout the authoring workflow, including:
-
-- Suggesting step-definition implementations from Gherkin text
-- Auto-completing TypeScript types and interfaces
-- Refactoring repetitive locator patterns
-- Supporting debugging and error analysis
 
 **Playwright MCP**  
 Playwright MCP enables GitHub Copilot and Playwright Agents to interact with the application under test. It provides the live browser context needed to inspect the DOM, validate locators, and support context-aware test generation.
@@ -454,7 +442,7 @@ npx playwright show-report reports/playwright-html
 
 ## Parallel Execution
 
-### Current Setup
+**Current Setup**
 
 | Setting         | Local  | CI     |
 | --------------- | ------ | ------ |
@@ -463,7 +451,7 @@ npx playwright show-report reports/playwright-html
 
 `workers` is derived directly from `process.env.CI` in [playwright.config.ts](playwright.config.ts)
 
-### To run in a custom configuration:
+**To run in a custom configuration:**  
 
 **1. Via CLI flag (recommended)**
 ```bash
@@ -477,7 +465,7 @@ workers: process.env.CI ? 1 : 3,
 ```
 Edit the local branch (`3`) directly if you want a different default worker count.
 
-### API Tests
+**API Tests**  
 
 The `api` project has no worker override, so it inherits the global `workers` value and runs in parallel already.
 
@@ -485,7 +473,7 @@ The `api` project has no worker override, so it inherits the global `workers` va
 
 ## Retries
 
-### Current Setup
+**Current Setup**  
 
 ```ts
 // playwright.config.ts
@@ -496,7 +484,7 @@ Locally: retries: 0 — no retries. A flaky test will fail immediately on first 
 In CI: retries: 2 — a failed test is retried up to 2 more times before being marked as failed.
 
 
-### Enabling Retries Locally
+**Enabling Retries Locally**  
 To enable retries locally for debugging flaky tests, you can change configuration to 1 or 2, or give run the test with `--retries` flag.
 ```bash
 npx playwright test --retries=2
@@ -563,10 +551,10 @@ Both publishing workflows share the same GitHub Pages site, so the latest deploy
 
 - **[Playwright × BDD: Cucumber.js vs Playwright-bdd](https://www.arrangility.com/blog/playwright-cucumber-vs-playwright-bdd)** — A practical comparison of the two BDD integration approaches for Playwright, covering fixture compatibility, runner behaviour, and boilerplate trade-offs.
 
-- **[How to Handle Playwright Page Objects - Nawaz Dhandalag](https://oneuptime.com/blog/post/2026-02-02-playwright-page-objects/view)** — Covers how to decompose Page Objects into smaller component abstractions to the Component Object Model applied in this project's `/components` layer.
-  
 - **[Gojko Adzic — Specification by Example (Manning, 2011)](https://gojko.net/books/specification-by-example/)** — The book that defined "living documentation" as the primary value of BDD.
 
+- **[How to Handle Playwright Page Objects - Nawaz Dhandalag](https://oneuptime.com/blog/post/2026-02-02-playwright-page-objects/view)** — Covers how to decompose Page Objects into smaller component abstractions to the Component Object Model applied in this project's `/components` layer.
+  
 
 ---
 
