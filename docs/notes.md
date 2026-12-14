@@ -115,9 +115,6 @@ at ../pages/ProductDetailPage.ts:84
 
 `ci-main.yml`
 
-// TODO
-mevcut main henuz taslak halinde uzewrinde calisilmali
-
 It is setted to run:
 - manually
 - scheduled as weekly (commented out)

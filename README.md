@@ -8,7 +8,6 @@
 ![Faker.js](https://img.shields.io/badge/%40faker--js%2Ffaker-10.4.0-F7DF1E?logo=javascript&logoColor=black)
 ![Allure Reports](https://img.shields.io/badge/Allure_Reports-3.9.0-E85A2B?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyTDIgMjJoMjBMMTIgMnoiLz48L3N2Zz4=&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-4.6.5-3E67B1?logo=zod&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22.22.3-339933?logo=nodedotjs&logoColor=white)
 ![dotenv](https://img.shields.io/badge/dotenv-17.3.1-ECD53F?logo=dotenv&logoColor=black)   
 [![Regression](https://github.com/SenolDemir/ae-playwright-bdd-suite/actions/workflows/ci-main.yml/badge.svg?branch=main)](https://github.com/SenolDemir/ae-playwright-bdd-suite/actions/workflows/ci-main.yml)
 
@@ -18,22 +17,19 @@
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)
-- [Project Overview](#project-overview)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
-- [Architecture Overview](#architecture-overview)
+- [Project Overview](#project-overview)
   - [Hybrid Test Style: BDD for UI, Native Spec for API](#hybrid-test-style-bdd-for-ui-native-spec-for-api)
   - [UI Tests with Playwright BDD](#ui-tests-with-playwright-bdd)
-  - [Resilient Locator Strategy](#resilient-locator-strategy)
-  - [Page Object Model (POM)](#page-object-model-pom)
   - [API Testing](#api-testing)
+  - [Page Object Model (POM)](#page-object-model-pom)
+  - [Resilient Locator Strategy](#resilient-locator-strategy)
   - [Visual Regression (with Playwright)](#visual-regression-with-playwright)
   - [Environment Management](#environment-management)
   - [Test Data Strategy](#test-data-strategy)
 - [AI Augmentation](#ai-augmentation)
   - [GitHub Copilot](#github-copilot)
-  - [Playwright MCP](#playwright-mcp)
-  - [Playwright Agents](#playwright-agents)
   - [Self-Healing Strategy](#self-healing-strategy)
 - [CI/CD](#cicd)
 - [Limitations](#limitations)
@@ -59,20 +55,6 @@
 - [References](#references)
 - [Contributing](#contributing)
 - [License](#license)
-
----
-
-## Project Overview
-
-This project is a **portfolio-grade test automation framework** built to demonstrate modern QA engineering practices. It targets the publicly available e-commerce demo site [automationexercise.com](https://www.automationexercise.com/) as the system under test, covering both **UI** and **API** test scenarios.
-
-The framework is built on three core pillars:
-
-1. **BDD-first for UI** — UI tests are written in Gherkin (`.feature` files), making them readable by non-technical stakeholders and serving as living documentation of system behavior.
-2. **Resilient by design** — Locator strategies prioritize semantic, accessible, and role-based selectors over brittle CSS or XPath expressions, reducing test flakiness.
-3. **AI-augmented** — Development velocity and test quality are enhanced by integrating GitHub Copilot, Playwright Agents and Playwright MCP into the authoring workflow.
-
-The project was built without a formal requirements document. All user stories and acceptance criteria were derived by **exploratory testing** of the live application, reflecting real-world scenarios where testers must infer behavior from existing products.
 
 ---
 
@@ -155,10 +137,11 @@ root/
 └── package.json
 ```
 
+## Project Overview
 
-## Architecture Overview
+This project is a **portfolio-grade test automation framework** built to demonstrate modern QA engineering practices. It targets the publicly available e-commerce demo site [automationexercise.com](https://www.automationexercise.com/) as the system under test, covering both **UI** and **API** test scenarios.
 
-The project is built over the following key design decisions:
+The framework is built on following ckey design decisions:
 
 ### Hybrid Test Style: BDD for UI, Native Spec for API
 
@@ -167,35 +150,7 @@ UI tests use Gherkin feature files via `playwright-bdd`. They document user-faci
 ### UI Tests with Playwright BDD
 
 The project uses **Playwright BDD** to create reusable, business-readable UI tests. Gherkin scenarios describe application behavior from a product perspective, making the tests easier to understand and maintain. It provides:
- 
-- BDD steps have full access to Playwright fixtures, including `page`, `context`, and custom fixtures such as `signup.page`
-- Playwright remains the native test runner, so reports, retries, and parallel execution are handled by Playwright
-- `bddgen` automatically generates the step-definition glue code, reducing boilerplate for each feature file
 
-### Resilient Locator Strategy
-Locators are selected in this priority order to maximize resilience against UI changes:
-
-1. **Semantic / ARIA role locators** — `getByRole('button', { name: 'Login' })`
-2. **Label-based locators** — `getByLabel('Email Address')`
-3. **Placeholder locators** — `getByPlaceholder('Enter email')`
-4. **Text locators** — `getByText('Proceed to Checkout')`
-5. **Test IDs** — `getByTestId('submit-btn')` *(where available)*
-6. **CSS selectors** — used only as a last resort
-
-This approach aligns with how assistive technologies interact with the DOM, making tests inherently more accessible and less brittle than XPath or class-based selectors.
-
-### Page Object Model (POM)
-
-The framework applies the **Page Object Model (POM)** for UI automation and follows a similar service-object approach for API automation. 
-
-**Page Objects**
-Each significant page of the application has a corresponding Page Object class. Page Objects encapsulate locators and expose high-level action methods, keeping these implementation details outside the test layer. This improves reusability, maintainability, and readability while keeping test assertions clean.
-
-**Component Objects**
-Reusable UI fragments that appear across multiple pages are extracted into Component Object classes. This avoids duplicating locator definitions and interaction logic across multiple Page Objects.
-
-**API Service Objects**
-The API layer mirrors the POM philosophy for API interactions. Each domain, such as Users, Products, and Cart, has a dedicated service class that extends the shared `api/base.client.ts`.
 
 ### API Testing
 
@@ -223,6 +178,32 @@ testdata/*.generator.ts                Faker → (single source of truth)
 > [!Note]
 > Some limitations were encountered during API test development. These are described in the [Limitations](#limitations) section.
 
+### Page Object Model (POM)
+
+The framework applies the **Page Object Model (POM)** for UI automation and follows a similar service-object approach for API automation. 
+
+**Page Objects**
+Page Objects encapsulate locators and expose high-level action methods, keeping these implementation details outside the test layer. This improves reusability, maintainability, and readability while keeping test assertions clean.
+
+**Component Objects**
+Reusable UI fragments that appear across multiple pages are extracted into Component Object classes. This avoids duplicating locator definitions and interaction logic across multiple Page Objects.
+
+**API Service Objects**
+The API layer mirrors the POM philosophy for API interactions. Each domain, such as Users, Products, and Cart, has a dedicated service class that extends the shared `api/base.client.ts`.
+
+
+### Resilient Locator Strategy
+
+Locators are selected in this priority order to maximize resilience against UI changes:
+
+1. **Semantic / ARIA role locators** — `getByRole('button', { name: 'Login' })`
+2. **Label-based locators** — `getByLabel('Email Address')`
+3. **Placeholder locators** — `getByPlaceholder('Enter email')`
+4. **Text locators** — `getByText('Proceed to Checkout')`
+5. **Test IDs** — `getByTestId('submit-btn')` *(where available)*
+6. **CSS selectors** — used only as a last resort
+
+This approach aligns with how assistive technologies interact with the DOM, making tests inherently more accessible and less brittle than XPath or class-based selectors.
 
 ### Visual Regression (with Playwright)
 
@@ -276,7 +257,7 @@ The project follows an **AI-augmented testing approach**: AI tools accelerate te
 
 The key principle is combining **human expertise with AI capability**. Unlike fully autonomous AI testing, this approach keeps the tester in control while reducing manual effort and improving coverage and maintainability. AI augmentation is implemented through the following tools and actors:
 
-### GitHub Copilot
+### GitHub Copilot 
 
 GitHub Copilot provides AI assistance throughout the authoring workflow, including:
 
@@ -285,37 +266,31 @@ GitHub Copilot provides AI assistance throughout the authoring workflow, includi
 - Refactoring repetitive locator patterns
 - Supporting debugging and error analysis
 
-### Playwright MCP
-
+**Playwright MCP**  
 Playwright MCP enables GitHub Copilot and Playwright Agents to interact with the application under test. It provides the live browser context needed to inspect the DOM, validate locators, and support context-aware test generation.
 
-### Playwright Agents
-
-Playwright Agents extend AI assistance beyond code generation into the full test lifecycle, including test-case development and locator self-healing. Playwright provides a built-in planner agent, but it is not designed to generate BDD/Gherkin feature files containing scenarios and scenario steps. Therefore, two custom agents were created based on Playwright’s agent structure:
+**Playwright Agents**  
+ Playwright provides a built-in planner agent, but it is not designed to generate BDD/Gherkin feature files containing scenarios and scenario steps. Therefore, two custom agents were created based on Playwright’s agent structure:
 
 - `playwright-bdd-planner`
 - `playwright-bdd-generator`
 
-#### `playwright-bdd-planner`
-
+**`playwright-bdd-planner`**  
 - Receives a focused test basis, called a **feature charter**, through a chat prompt
 - Produces a draft `.feature` file containing scenarios and scenario steps
 - Applies standard test-design techniques, including equivalence partitioning, boundary value analysis, happy-path, edge-case, and negative scenarios
 
-Using focused feature charters instead of generating an entire feature at once keeps each AI-assisted output reviewable and prevents unrelated behaviors from being mixed into one scenario set.
-
-#### `playwright-bdd-generator`
-
+**`playwright-bdd-generator`**  
 This agent takes a reviewed `.feature` file from the `_review/` folder and handles the implementation phase. It inspects the live DOM through Playwright MCP, then decides whether to create a new Page Object class or extend an existing one.
 
-In addition to Page Objects, it wires the required fixtures and generates missing test-data factories. It follows the project’s resilient locator strategy to create maintainable and robust locator implementations.
 
 ### Self-Healing Strategy
 
 Test resilience is maintained through two layers:
-- **Resilient Locator Strategy (preventive)** — semantic and role-based locators are preferred at authoring time to minimize the chance of locator breakage across UI changes (see Resilient Locator Strategy above)
+
+**Resilient Locator Strategy (preventive)** — semantic and role-based locators are preferred at authoring time to minimize the chance of locator breakage across UI changes (see Resilient Locator Strategy above)
   
-- **Playwright Healer Agent** — implemented via playwright-test-healer. By this agent a semi-automated healing loop on failure is provided. It replays the failing steps to reproduce the failure, inspect the current UI to locate equivalent elements or flows,  suggest a pacth to heal root cause, finally re-run the tests until passes.
+**Playwright Healer Agent** — implemented via playwright-test-healer. By this agent a semi-automated healing loop on failure is provided. It replays the failing steps to reproduce the failure, inspect the current UI to locate equivalent elements or flows,  suggest a pacth to heal root cause, finally re-run the tests until passes.
 
 
 ---
