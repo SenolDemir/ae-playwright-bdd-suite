@@ -10,6 +10,7 @@ const parseBoolean = (value: string | undefined, defaultValue: boolean): boolean
 
 const maximizedWindow = env.MAXIMIZED_WINDOW === "true";
 const baseUrl = env.BASE_URL;
+// const isDocker = process.env.DOCKER === "true";
 
 const bddTestDir = defineBddConfig({
   features: "tests/features/**/*.feature",
@@ -35,6 +36,7 @@ export default defineConfig({
             suiteTitle: true,
           },
         ],
+     
       ]
     : [
         ["line"],

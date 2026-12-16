@@ -39,6 +39,7 @@
   - [Recommended VS Code Extensions](#recommended-vs-code-extensions)
   - [Installation](#installation)
 - [Running Tests](#running-tests)
+- [Running with Docker](#running-with-docker)
 - [Parallel Execution](#parallel-execution)
 - [Retries](#retries)
 - [Reporting](#reporting)
@@ -436,6 +437,52 @@ npm run report
 npx playwright show-report reports/playwright-html
 ```
 
+---
+
+## Running with Docker
+
+The image is built from the [Dockerfile](Dockerfile) and run through [docker-compose.yml](docker-compose.yml). The container runs headless with `CI=true` (1 worker, blob and Allure reporters), runs the tests, builds the reports and exits with the test exit code. It does not serve the reports.
+
+**Prerequisites:** Docker with Compose v2, and a `.env` file (see `.env.example`). `BASE_URL`, `API_BASE_URL`, `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` are required. The two URLs default to the automationexercise.com values if unset. The container stops immediately with exit code 2 if a required variable is missing.
+
+```bash
+# Build the image (first time, and after changing code, Dockerfile or dependencies)
+docker compose build
+
+# Run
+docker compose run --rm tests                 # all projects
+docker compose run --rm tests smoke           # chromium, @smoke
+docker compose run --rm tests api             # api project
+docker compose run --rm tests smoke --project=firefox   # extra Playwright flags
+docker compose run --rm tests --project=webkit --grep @regression   # raw Playwright args
+```
+
+Suite names (`smoke`, `api`, `all`) are defined in [docker-entrypoint.sh](docker-entrypoint.sh) and must be the first argument. `PW_ARGS` is used when no arguments are passed.
+
+**Reports** are written to the mounted project folders and replaced on every run:
+
+| Output | Location |
+|---|---|
+| Playwright HTML report | `reports/playwright-html` |
+| Allure results / report | `reports/allure-results`, `reports/allure-report` |
+| Blob report | `blob-report` |
+| Traces and screenshots | `test-results` |
+
+```bash
+npx playwright show-report reports/playwright-html
+npm run allure:open
+```
+
+On Linux hosts and CI runners the container runs as your host user, so the reports in the mounted folders belong to you. Create the folders first (otherwise Docker creates them as root) and pass your uid and gid:
+
+```bash
+mkdir -p reports blob-report test-results
+HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm tests smoke
+```
+
+Without `HOST_UID`/`HOST_GID` the container runs as uid 1001, which matches GitHub-hosted runners. On other Linux machines pass them as shown above. On macOS and Windows (Docker Desktop) none of this is needed.
+
+In GitHub Actions or on any other machine, export the credentials and run the same commands. The workflows in `.github/workflows` still run natively.
 
 ---
 
