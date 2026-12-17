@@ -79,7 +79,7 @@ root/
 │   ├── skills/
 │   │   ├── auth-login/        # On-demand Copilot skill: authenticated login
 │   │   └── consent-overlay/   # On-demand Copilot skill: consent overlay handling
-│   ├── workflows/             # GitHub Actions CI workflows (API, E2E, sharded E2E, Copilot setup)
+│   ├── workflows/             # GitHub Actions CI workflows (API, E2E, sharded E2E, Docker, Copilot setup)
 │   └── copilot-instructions.md
 │
 ├── .vscode/                   # Workspace settings and MCP server config
@@ -292,6 +292,7 @@ Continuous integration is implemented with **GitHub Actions**, mirroring the sam
 | Regression                    | `ci-main.yml`        | Runs the suite across 5 shards and publishes merged Playwright and Allure reports               |
 | Daily Smoke Tests             | `ci-smoke.yml`       | Runs `@smoke` tests daily at 03:00 UTC and uploads a Playwright HTML report                     |
 | API Tests                     | `ci-api-test.yml`    | Manually checks live API tests, with a choice of runner and an option to skip live requests       |
+| Docker Tests                  | `ci-docker.yml`      | Manually builds the Docker image and runs a chosen suite (`smoke`, `api`, `all`) in the container |
 
 Workflows can be run manually with `workflow_dispatch`. Regression also runs on pushes to `main`. The smoke workflow runs UI tests in Chromium; API smoke tests follow the existing CI skip policy described in [Cloudflare blocking in CI](#cloudflare-blocking-in-ci).
 
@@ -443,7 +444,13 @@ npx playwright show-report reports/playwright-html
 
 The image is built from the [Dockerfile](Dockerfile) and run through [docker-compose.yml](docker-compose.yml). The container runs headless with `CI=true` (1 worker, blob and Allure reporters), runs the tests, builds the reports and exits with the test exit code. It does not serve the reports.
 
-**Prerequisites:** Docker with Compose v2, and a `.env` file (see `.env.example`). `BASE_URL`, `API_BASE_URL`, `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` are required. The two URLs default to the automationexercise.com values if unset. The container stops immediately with exit code 2 if a required variable is missing.
+**Prerequisites:** Docker with Compose v2. If you don't already have a `.env` file, create one from the template:
+
+```bash
+cp .env.example .env
+```
+
+Set `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` in `.env`. `BASE_URL` and `API_BASE_URL` default to the automationexercise.com URLs when left empty.
 
 ```bash
 # Build the image (first time, and after changing code, Dockerfile or dependencies)
@@ -482,7 +489,7 @@ HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm tests smoke
 
 Without `HOST_UID`/`HOST_GID` the container runs as uid 1001, which matches GitHub-hosted runners. On other Linux machines pass them as shown above. On macOS and Windows (Docker Desktop) none of this is needed.
 
-In GitHub Actions or on any other machine, export the credentials and run the same commands. The workflows in `.github/workflows` still run natively.
+Only [ci-docker.yml](.github/workflows/ci-docker.yml) uses this image in CI (manual run, pick the suite); the other workflows run natively.
 
 ---
 
@@ -581,6 +588,7 @@ The E2E, regression, and smoke workflows generate a GitHub Actions job summary a
 ❌                |
 | `ci-main.yml`        | ✅                  | ✅ (artifact, merged from shard blob reports) | ✅ (artifact and GitHub Pages) |
 | `ci-smoke.yml`       | ✅                  | ✅ (artifact)                                 | ❌                |
+| `ci-docker.yml`      | ❌                  | ✅ (artifact)                                 | ✅ (artifact only) |
 
 Both publishing workflows share the same GitHub Pages site, so the latest deployment replaces the previous report:
 👉 [Latest Allure Report](https://senoldemir.github.io/ae-playwright-bdd-suite/)
