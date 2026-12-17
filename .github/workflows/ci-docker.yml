@@ -51,7 +51,7 @@ jobs:
         run: mkdir -p reports blob-report test-results
 
       - name: Run tests
-        run: docker compose run --rm --no-build tests ${{ inputs.suite || 'smoke' }}
+        run: docker compose run --rm tests ${{ inputs.suite || 'smoke' }}
 
       - name: Upload Playwright HTML report
         if: ${{ !cancelled() }}
