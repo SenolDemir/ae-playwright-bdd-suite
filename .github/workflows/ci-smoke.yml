@@ -1,4 +1,4 @@
-name: Daily smoke tests
+name: Daily Smoke Tests
 
 on:
   workflow_dispatch:

@@ -1,0 +1,81 @@
+name: Docker Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite to run in the container
+        type: choice
+        options: [all, smoke, api]
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_URL: ${{ vars.BASE_URL || 'https://www.automationexercise.com/' }}
+  API_BASE_URL: ${{ vars.API_BASE_URL || 'https://www.automationexercise.com/api/' }}
+  TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+  TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+  # Hosted runner uid/gid so the container can write to the mounted report folders
+  HOST_UID: 1001
+  HOST_GID: 1001
+
+jobs:
+  docker-tests:
+    name: Tests in Docker (${{ inputs.suite || 'smoke' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ae-playwright-bdd
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Prepare report folders
+        run: mkdir -p reports blob-report test-results
+
+      - name: Run tests
+        run: docker compose run --rm --no-build tests ${{ inputs.suite || 'smoke' }}
+
+      - name: Upload Playwright HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: reports/playwright-html
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: reports/allure-report
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+          retention-days: 7
+          if-no-files-found: ignore
