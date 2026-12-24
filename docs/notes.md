@@ -127,3 +127,38 @@ It publish Allure report in Github Pages
 
 
 
+<!---------------------------------------------->
+
+
+
+## Copilot Files
+
+1. **A contradiction.** `locator.instructions.md` mentions "child locators used by steps", but `steps.instructions.md` says no locators or `expect` in steps.
+2. **Code that breaks the step rule.** `login.steps.ts` fills and clicks locators directly, and `product-catalog.ts` asserts in steps. Agents may copy this. I'd refactor the code, but "Never edit an existing step" would stop an agent doing it, so narrow that to the step's text and behavior.
+3. **Repeated rules:**
+
+| Repeated rule                                             | Keep it in                           |
+| --------------------------------------------------------- | ------------------------------------ |
+| Return types, `async/await`, `import type`, no `_` prefix | Global only                          |
+| Thin steps, no selectors in steps                         | Steps file only                      |
+| No hardcoded credentials (features, testdata, API)        | Move to global                       |
+| Invalid-input override (twice within the testdata file)   | One bullet there; keep the steps one |
+
+**Your 4 skills**
+
+| Skill             | Verdict                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `locator`         | Good. It points to the rules instead of copying them.                                                                                      |
+| `login`           | Good. A clear procedure shared by agents.                                                                                                  |
+| `consent-overlay` | Keep, but trim "Scenario Design" and "Agent Integration". Also, `browser_handle_dialog` is for native browser dialogs, not cookie banners. |
+| `debugger`        | This is really a prompt. It has two frontmatter blocks and a vague description. Move it to `.github/prompts/debugger.prompt.md`.           |
+
+**Optional:** the locator and page-object files both apply to `ui/**/*.ts`, so you could merge them. It saves almost nothing, and your locator skill and BDD generator agent refer to them by path, so I'd leave them.
+
+**Rule of thumb**
+- **Applies nearly always:** global file
+- **Applies to certain files:** instruction file
+- **A procedure for a certain task:** skill
+- **Something you trigger by hand:** prompt file
+
+I haven't changed anything. To apply these fixes, switch to an agent that can edit files; I'd start with items 1 and 2.

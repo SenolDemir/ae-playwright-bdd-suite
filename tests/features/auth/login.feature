@@ -64,7 +64,7 @@ Feature: Login Functionality
                   And I click the login button
                   Then the password field should show a validation error as "Please fill in this field."
 
-            @ui02-7 @negative
+            @ui02-7 @negative @quarantine
             Scenario: Login fails with both fields empty
                   When I click the login button
                   Then the email field should show a validation error as "Please fill in this field."

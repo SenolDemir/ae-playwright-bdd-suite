@@ -5,6 +5,14 @@
 - It deletes stale reports, runs bddgen, then runs Playwright with the container arguments or PW_ARGS.
 - It builds the HTML and Allure reports even when tests fail, and exits with the real test exit code.
 
+`.dockerignore:` 
+
+- it now excludes features-gen, .env.* (except .env.example), logs, the Docker files and the extra report folders.
+
+- Linux file permissions: I left out the user: mapping I sketched earlier, because it would stop the container writing to its own folders. On a Linux host, the report folders might need chmod or chown, since the container runs as pwuser (uid 1001). Docker Desktop on macOS and Windows isn't affected.
+
+Not done yet: the optional WORKERS override in playwright.config.ts and the README "Run with Docker" section. Say so if you want either.
+
 `Dockerfile:`
 
 - It runs as the non-root pwuser, with CI=true and DOCKER=true.
@@ -17,10 +25,3 @@
 - It reads .env if the file exists, and the two URLs default to the CI values.
 - Reports are written to the mounted reports, blob-report and test-results folders.
 
-`.dockerignore:` 
-
-- it now excludes features-gen, .env.* (except .env.example), logs, the Docker files and the extra report folders.
-
-- Linux file permissions: I left out the user: mapping I sketched earlier, because it would stop the container writing to its own folders. On a Linux host, the report folders might need chmod or chown, since the container runs as pwuser (uid 1001). Docker Desktop on macOS and Windows isn't affected.
-
-Not done yet: the optional WORKERS override in playwright.config.ts and the README "Run with Docker" section. Say so if you want either.

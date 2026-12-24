@@ -1,11 +1,8 @@
 ---
 name: debugger
-description: debugger
+description: Debug Playwright, playwright-bdd and Page Object Model code for bugs and design violations. Use when a test or step definition fails or needs review.
+argument-hint: "[file or error message]"
 disable-model-invocation: true
----
----
-agent: agent
-description: Debug Playwright + Playwright BDD+ POM issues
 ---
 
 # Role
