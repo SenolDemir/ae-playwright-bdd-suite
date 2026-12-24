@@ -64,6 +64,7 @@ Feature: Login Functionality
                   And I click the login button
                   Then the password field should show a validation error as "Please fill in this field."
 
+            # Quarantined 2026-12-24, issue #42: page loadsblocks typing
             @ui02-7 @negative @quarantine
             Scenario: Login fails with both fields empty
                   When I click the login button

@@ -289,12 +289,15 @@ Continuous integration is implemented with **GitHub Actions**, mirroring the sam
 
 | Workflow                      | File                 | Purpose                                                                                         |
 | ----------------------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
-| Regression                    | `ci-main.yml`        | Runs the suite across 5 shards and publishes merged Playwright and Allure reports               |
+| Regression                    | `ci-main.yml`        | Runs the suite across 5 shards (excluding `@quarantine`-tagged tests), plus a non-blocking job that runs quarantined tests separately; publishes merged Playwright and Allure reports |
 | Daily Smoke Tests             | `ci-smoke.yml`       | Runs `@smoke` tests daily at 03:00 UTC and uploads a Playwright HTML report                     |
 | API Tests                     | `ci-api-test.yml`    | Manually checks live API tests, with a choice of runner and an option to skip live requests       |
 | Docker Tests                  | `ci-docker.yml`      | Manually builds the Docker image and runs a chosen suite (`smoke`, `api`, `all`) in the container |
 
 Workflows can be run manually with `workflow_dispatch`. Regression also runs on pushes to `main`. The smoke workflow runs UI tests in Chromium; API smoke tests follow the existing CI skip policy described in [Cloudflare blocking in CI](#cloudflare-blocking-in-ci).
+
+**Quarantining flaky tests (Manual)**
+Flaky tests are tagged `@quarantine` and excluded from the sharded runs via `--grep-invert @quarantine`. A separate `quarantine-tests` job in `ci-main.yml` runs only `@quarantine`-tagged tests on Chromium, with `continue-on-error: true` so a failure there marks that job red without failing the overall workflow or blocking the main shards (job with no needs). Its results are isolated in their own Playwright HTML report artifact and are not merged into the main Playwright/Allure reports. See [docs/notes.md](docs/notes.md) for the full rationale.
 
 **Local Parity**
 Every CI job calls the same npm scripts documented in [Running Tests](#running-tests) (`tests`, `test:sharded`), so a workflow failure can always be reproduced locally with the identical command.

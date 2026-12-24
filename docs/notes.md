@@ -1,5 +1,22 @@
 
 
+## Naming Conventions
+
+### tags
+@ui @smoke         → Quick sanity suite  
+@api @smoke        → API sanity  
+@ui @regression    → Full UI regression.  
+@api @regression   → Full API regression.  
+@auth              → Auth-specific runs	  	
+@positive  
+@negative          → Negative test suite. 
+@wip               → Work in progress (excluded from CI).  
+
+
+### branch naming
+feature/ui01-signup-form
+
+---
 
 ## Known limitations
 
@@ -19,21 +36,7 @@
 - Name field only enforces "not empty"; no other validation rules.
 - Mobile number field accepts non-numeric input — it's a plain `type=text` input with no `pattern` attribute, so numeric format isn't enforced.
 
-
-### tags
-@ui @smoke         → Quick sanity suite  
-@api @smoke        → API sanity  
-@ui @regression    → Full UI regression.  
-@api @regression   → Full API regression.  
-@auth              → Auth-specific runs	  	
-@positive  
-@negative          → Negative test suite. 
-@wip               → Work in progress (excluded from CI).  
-
-
-### branch naming
-feature/ui01-signup-form
- 
+ ---
 
 ## bdd-planner-agent runtime prompt template
 
@@ -113,24 +116,6 @@ at ../pages/ProductDetailPage.ts:84
 <!-------------------------------------------------------->
 
 
-`ci-main.yml`
-
-It is setted to run:
-- manually
-- scheduled as weekly (commented out)
-- with PR to main branch (commented out)
-API tests are skipped due to ....
-worklow has 5 sharded test runs
-It runs through 3 browsers (so x3 tests)
-It generates playwright HTML and Allure reports.
-It publish Allure report in Github Pages
-
-
-
-<!---------------------------------------------->
-
-
-
 ## Copilot Files
 
 1. **A contradiction.** `locator.instructions.md` mentions "child locators used by steps", but `steps.instructions.md` says no locators or `expect` in steps.
@@ -162,3 +147,30 @@ It publish Allure report in Github Pages
 - **Something you trigger by hand:** prompt file
 
 I haven't changed anything. To apply these fixes, switch to an agent that can edit files; I'd start with items 1 and 2.
+
+---
+
+## CI/CD
+
+`ci-main.yml`
+
+It is setted to run:
+- manually
+- scheduled as weekly (commented out)
+- with PR to main branch (commented out)
+API tests are skipped due to ....
+worklow has 5 sharded test runs
+It runs through 3 browsers (so x3 tests)
+It generates playwright HTML and Allure reports.
+It publish Allure report in Github Pages
+
+## Quarantining for flaky tests (Manual)
+
+One job is added to `ci-main.yml` for quarantining flaky tests. 
+- To quarantine flaky tests, the tests has flakiness are tagged as @qarantine
+- Essential test run whit sharding is running by excluding this qarantined tests
+- A new job is generated to run particulary qarantined tests
+- the new job has no needs, so it runs alongside the shards.
+-  failing quarantined test marks that job as failed, but not the workflow run. So main test run is not effected by this job.
+-  Separate reports: merge-reports only downloads blob-report-* and allure-results-*, so quarantine results stay out of the main reports and GitHub Pages. A separate Playwright HTML report is generated for this flaky tests.
+- Browsers:  Firefox and WebKit off by default in config file, so Chromium is enough here.
